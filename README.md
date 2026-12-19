@@ -4,6 +4,18 @@ UnderCover is a travel insurance demo built around a fictional insurer. A claims
 
 All [sample claims, customers, and policies](data/README.md) are fictional. Payments are simulated.
 
+## How AgentCore Gateway works
+
+The [deployment notebook](setting%20up%20deployment_aws.ipynb) uses Amazon Bedrock AgentCore Gateway to expose eight claims API operations as tools. An AI agent can discover and call them through the Model Context Protocol (MCP).
+
+For example, when the notebook calls `get_claim("CLM-1001")`:
+
+1. The Gateway verifies the caller's AWS identity and checks whether the policy allows the request.
+2. It adds the backend API key and sends `GET /api/claims/CLM-1001` to FastAPI on Lambda.
+3. FastAPI reads the claim from PostgreSQL and returns it through the Gateway.
+
+**Where the payment limit applies.** With the notebook's Cedar policies enforced, the Gateway blocks `pay_claim` requests above $1,000 before they reach Lambda. The local [agent client](agent/connection.py) calls FastAPI directly, so the backend also checks the approval limit.
+
 ## Run locally
 
 Use Node.js 22 or newer, Python 3.13, and [uv](https://docs.astral.sh/uv/). Run commands from the repository root.
