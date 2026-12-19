@@ -1,0 +1,48 @@
+{
+  "name": "undercover",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n backend,agent,dashboard npm:dev:backend npm:dev:agent npm:dev:dashboard",
+    "dev:backend": "uv run --env-file .env -m uvicorn backend.main:app --reload --reload-dir backend --port 8000",
+    "dev:agent": "uv run --env-file .env -m uvicorn agent.service:service --reload --reload-dir agent --port 8100",
+    "dev:dashboard": "vite dashboard --port 5173 --strictPort",
+    "seed": "uv run --env-file .env -m backend.seed",
+    "build": "vite build dashboard",
+    "check:server": "uv run --isolated --only-group server python -c \"import backend.main\"",
+    "check": "npm run check:python && npm run check:server && npm run check:ts && npm run e2e",
+    "check:python": "uv run ruff format --check && uv run ruff check && uv run pyright && uv run pytest -q",
+    "check:ts": "prettier --check -u dashboard e2e playwright.config.ts && eslint dashboard e2e playwright.config.ts && tsc -p dashboard && tsc -p tsconfig.json && vitest run --root dashboard",
+    "format": "uv run ruff format && prettier --write -u dashboard",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "@playwright/test": "^1.50.0",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.2.0",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.20.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.14.0",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.0",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
