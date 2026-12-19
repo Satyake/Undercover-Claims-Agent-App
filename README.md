@@ -16,7 +16,16 @@ For example, when the notebook calls `get_claim("CLM-1001")`:
 2. It adds the backend API key and sends `GET /api/claims/CLM-1001` to FastAPI on Lambda.
 3. FastAPI reads the claim from PostgreSQL and returns it through the Gateway.
 
-**Where the payment limit applies.** With the notebook's Cedar policies enforced, the Gateway blocks `pay_claim` requests above $1,000 before they reach Lambda. The local [agent client](agent/connection.py) calls FastAPI directly, so the backend also checks the approval limit.
+### How Cedar controls tool access
+
+Cedar is the language used to write access rules for AgentCore Gateway. IAM verifies who is calling. With enforcement enabled, Gateway checks the Cedar rules to decide whether that caller can use the requested tool with the supplied inputs. If no rule grants permission, Gateway denies the call.
+
+UnderCover uses two rules. One lets IAM callers in the deployment account use the seven non-payment tools. The other permits `pay_claim` only when the amount is at most $1,000.
+
+- **$1,000:** Gateway forwards the request to Lambda. The backend still checks that the claim was approved and the amount matches the decision.
+- **$1,001:** Gateway blocks the request before it reaches Lambda. A claims handler must sign off through the dashboard.
+
+The local [agent client](agent/connection.py) calls FastAPI directly, so the backend also enforces the approval limit independently.
 
 ## Run locally
 
