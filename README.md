@@ -6,7 +6,9 @@ All [sample claims, customers, and policies](data/README.md) are fictional. Paym
 
 ## How AgentCore Gateway works
 
-The [deployment notebook](setting%20up%20deployment_aws.ipynb) uses Amazon Bedrock AgentCore Gateway to expose eight claims API operations as tools. An AI agent can discover and call them through the Model Context Protocol (MCP).
+**The FastAPI backend runs on AWS Lambda.** It contains the [Python functions](backend/api.py) that implement all eight claims tools. During setup, the [deployment notebook](setting%20up%20deployment_aws.ipynb) fetches their OpenAPI definitions from `/api/agent/openapi.json` and registers them with Amazon Bedrock AgentCore Gateway.
+
+Gateway shares each tool's name, purpose, and required inputs with the AI agent through the Model Context Protocol (MCP). When the agent calls a tool, Gateway forwards the request to Lambda, where the backend runs the corresponding function.
 
 For example, when the notebook calls `get_claim("CLM-1001")`:
 
