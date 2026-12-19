@@ -79,3 +79,5 @@ The [deployment notebook](setting%20up%20deployment_aws.ipynb) packages the Reac
 The agent service runs separately. To enable dashboard-triggered runs in AWS, deploy the service and set `AGENT_SERVICE_URL` in Lambda to an address it can reach. Configure the agent's `BACKEND_URL` to point back to the deployed API and use the same private `UNDERCOVER_API_KEY` on both services.
 
 See [the technical overview](docs/TECH_STACK.md) for the stack and agent API.
+
+The [original security plan](docs/PLAN_SECURE.md) records the four implementation phases. Its initial findings and checklist reflect the project at the time of planning.
