@@ -46,7 +46,7 @@ OPENROUTER_API_KEY=your-openrouter-key
 
 1. Create a confirmed Supabase Auth user whose email matches a handler in [data/handlers.json](data/handlers.json). Use a project with RS256 or ES256 signing keys. The backend checks the token and matches the email to a handler.
 2. Stop the standalone backend, then run `npm run dev`. This starts the dashboard on port 5173, the API on 8000, and the agent service on 8100.
-3. Open the [dashboard](http://127.0.0.1:5173), sign in, and select a claim to review its policy and history.
+3. Open the [dashboard](http://127.0.0.1:5173), sign in, and select a claim to review its story, decision, and processing steps.
 
 OpenRouter is needed for live agent runs. To work one claim from another terminal, run `uv run -m agent CLM-1001`. Choose an open claim from the queue. **Omitting the claim ID runs the whole queue.** Live runs can incur model charges and change claim records. Set `MODEL_NAME` to select an available OpenRouter model.
 
