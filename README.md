@@ -8,7 +8,7 @@ All [sample claims, customers, and policies](data/README.md) are fictional. Paym
 
 **The FastAPI backend runs on AWS Lambda.** It contains the [Python functions](backend/api.py) that implement all eight claims tools. During setup, the [deployment notebook](setting%20up%20deployment_aws.ipynb) fetches their OpenAPI definitions from `/api/agent/openapi.json` and registers them with Amazon Bedrock AgentCore Gateway.
 
-Gateway shares each tool's name, purpose, and required inputs with the AI agent through the Model Context Protocol (MCP). When the agent calls a tool, Gateway forwards the request to Lambda, where the backend runs the corresponding function.
+Gateway shares each tool's name, purpose, and required inputs with the AI agent through the Model Context Protocol (MCP). When the agent calls a tool, Gateway forwards permitted requests to Lambda, where the backend runs the corresponding function.
 
 For example, when the notebook calls `get_claim("CLM-1001")`:
 
@@ -16,13 +16,27 @@ For example, when the notebook calls `get_claim("CLM-1001")`:
 2. It adds the backend API key and sends `GET /api/claims/CLM-1001` to FastAPI on Lambda.
 3. FastAPI reads the claim from PostgreSQL and returns it through the Gateway.
 
+### Tool calls and payment approval
+
+```mermaid
+flowchart TD
+    A["AI agent or notebook"] -->|MCP tool call| G["AgentCore Gateway verifies IAM identity"]
+    G --> C{"Does Cedar allow this call?"}
+    C -->|No| X["Gateway rejects the call"]
+    C -->|Yes| L["FastAPI on Lambda checks the request"]
+    L -->|Valid request| D[("Supabase PostgreSQL")]
+    H["Signed-in handler in the dashboard"] -->|Sign off a pending claim| L
+```
+
+For example, Cedar blocks a `pay_claim` call for **$1,001**. A handler can approve a claim already waiting for sign-off through a separate dashboard request. The rejected call itself does not create an approval request.
+
 ### How Cedar controls tool access
 
 Cedar is the language used to write access rules for AgentCore Gateway. IAM verifies who is calling. With enforcement enabled, Gateway checks the Cedar rules to decide whether that caller can use the requested tool with the supplied inputs. If no rule grants permission, Gateway denies the call.
 
 UnderCover uses two rules. One lets IAM callers in the deployment account use the seven non-payment tools. The other permits `pay_claim` only when the amount is at most $1,000.
 
-- **$1,000:** Gateway forwards the request to Lambda. The backend still checks that the claim was approved and the amount matches the decision.
+- **$1,000:** Gateway forwards permitted requests to Lambda. The backend still checks that the claim was approved and the amount matches the decision.
 - **$1,001:** Gateway blocks the request before it reaches Lambda. A claims handler must sign off through the dashboard.
 
 The local [agent client](agent/connection.py) calls FastAPI directly, so the backend also enforces the approval limit independently.
